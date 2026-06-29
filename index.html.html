@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Calculadora de Parafusos</title>
+
+<style>
+
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:Arial;
+}
+
+body{
+
+    background:#f4f4f4;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    min-height:100vh;
+
+}
+
+.card{
+
+    width:500px;
+    background:white;
+    padding:30px;
+    border-radius:15px;
+    box-shadow:0 0 20px rgba(0,0,0,.15);
+
+}
+
+h1{
+
+    text-align:center;
+    margin-bottom:20px;
+
+}
+
+label{
+
+    font-weight:bold;
+
+}
+
+input{
+
+    width:100%;
+    padding:12px;
+    margin-top:8px;
+    margin-bottom:20px;
+    font-size:18px;
+    border-radius:8px;
+    border:1px solid #ccc;
+
+}
+
+button{
+
+    width:100%;
+    padding:15px;
+    background:#0d6efd;
+    color:white;
+    border:none;
+    border-radius:10px;
+    font-size:18px;
+    cursor:pointer;
+
+}
+
+button:hover{
+
+    background:#0a58ca;
+
+}
+
+.resultado{
+
+    margin-top:25px;
+    font-size:22px;
+
+}
+
+.item{
+
+    margin:12px 0;
+
+}
+
+.progress{
+
+    width:100%;
+    height:30px;
+    background:#ddd;
+    border-radius:30px;
+    overflow:hidden;
+    margin-top:20px;
+
+}
+
+.bar{
+
+    height:100%;
+    width:0%;
+    background:#28a745;
+    transition:.3s;
+
+}
+
+.ok{
+
+    margin-top:20px;
+    text-align:center;
+    color:green;
+    font-size:26px;
+    font-weight:bold;
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div class="card">
+
+<h1>🔩 Contador de Parafusos</h1>
+
+<label>Quantidade usada para calibração</label>
+
+<input
+type="number"
+id="quantidade"
+placeholder="Ex.: 50">
+
+<label>Peso dessa quantidade (gramas)</label>
+
+<input
+type="number"
+step="0.01"
+id="pesoReferencia"
+placeholder="Ex.: 183.5">
+
+<button onclick="calibrar()">
+Calibrar
+</button>
+
+<hr style="margin:25px 0">
+
+<label>Peso atual na balança (gramas)</label>
+
+<input
+type="number"
+step="0.01"
+id="pesoAtual"
+placeholder="Digite o peso"
+oninput="calcular()">
+
+<div class="resultado">
+
+<div class="item">
+Peso de 1 parafuso:
+<b id="pesoUnitario">0 g</b>
+</div>
+
+<div class="item">
+Quantidade estimada:
+<b id="quantidadeAtual">0</b>
+</div>
+
+<div class="item">
+Faltam:
+<b id="faltam">500</b>
+</div>
+
+<div class="item">
+Peso para 500 peças:
+<b id="peso500">0 g</b>
+</div>
+
+<div class="item">
+Peso que falta:
+<b id="pesoFalta">0 g</b>
+</div>
+
+<div class="progress">
+
+<div class="bar" id="barra"></div>
+
+</div>
+
+<div class="ok" id="status"></div>
+
+</div>
+
+</div>
+
+<script>
+
+let pesoUnitario=0;
+
+function calibrar(){
+
+let qtd=parseFloat(document.getElementById("quantidade").value);
+
+let peso=parseFloat(document.getElementById("pesoReferencia").value);
+
+if(!qtd || !peso){
+
+alert("Preencha os dados.");
+
+return;
+
+}
+
+pesoUnitario=peso/qtd;
+
+document.getElementById("pesoUnitario").innerHTML=
+pesoUnitario.toFixed(3)+" g";
+
+calcular();
+
+}
+
+function calcular(){
+
+if(pesoUnitario==0)
+return;
+
+let pesoAtual=parseFloat(document.getElementById("pesoAtual").value)||0;
+
+let quantidade=Math.round(pesoAtual/pesoUnitario);
+
+let alvo=500;
+
+let faltam=alvo-quantidade;
+
+if(faltam<0)
+faltam=0;
+
+let peso500=(pesoUnitario*500);
+
+let pesoFalta=peso500-pesoAtual;
+
+if(pesoFalta<0)
+pesoFalta=0;
+
+document.getElementById("quantidadeAtual").innerHTML=quantidade;
+
+document.getElementById("faltam").innerHTML=faltam;
+
+document.getElementById("peso500").innerHTML=peso500.toFixed(2)+" g";
+
+document.getElementById("pesoFalta").innerHTML=pesoFalta.toFixed(2)+" g";
+
+let porcentagem=(quantidade/alvo)*100;
+
+if(porcentagem>100)
+porcentagem=100;
+
+document.getElementById("barra").style.width=porcentagem+"%";
+
+let status=document.getElementById("status");
+
+if(quantidade==500){
+
+status.innerHTML="✅ EXATAMENTE 500";
+
+status.style.color="green";
+
+}
+else if(quantidade>=495 && quantidade<=505){
+
+status.innerHTML="🟢 MUITO PRÓXIMO";
+
+status.style.color="orange";
+
+}
+else{
+
+status.innerHTML="";
+
+}
+
+}
+
+</script>
+
+</body>
+
+</html>
